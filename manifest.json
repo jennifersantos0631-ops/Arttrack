@@ -3,7 +3,7 @@
   "short_name": "ArtTrack",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#17151f",
-  "theme_color": "#17151f",
+  "background_color": "#ADD8E6",
+  "theme_color": "#ADD8E6",
   "description": "Drawing Commission Tracker"
 }
