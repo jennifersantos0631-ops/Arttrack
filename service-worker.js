@@ -2,7 +2,7 @@ const CACHE_NAME = "arttrack-v1";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.webmanifest"
+  "./manifest.json"
 ];
 
 self.addEventListener("install", event => {
