@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171323">
+<title>ArtTrack</title>
+<style>
+:root{--bg:#100d18;--panel:#1b1626;--panel2:#251d34;--line:#382c4d;--text:#f6f0ff;--muted:#b7a9ca;--purple:#b78aff;--purple2:#8d5ce6;--green:#76d6ad;--red:#ff8b9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#24183a,#171323 70%);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.head{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:25px;margin:0;color:#dfc9ff;letter-spacing:.2px}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:900px;margin:auto;padding:16px 14px 90px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:23px;font-weight:750;margin-top:6px}
+nav{display:flex;gap:8px;overflow:auto;padding:3px 0 13px;scrollbar-width:none}
+nav button{white-space:nowrap;background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:10px 13px;border-radius:999px}
+nav button.active{background:#392653;border-color:var(--purple);color:#fff}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+label{display:block;font-size:12px;color:var(--muted);margin:11px 0 5px}
+input,select,textarea{width:100%;background:#120f1b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
+textarea{min-height:70px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{cursor:pointer;font:inherit}
+.primary{background:var(--purple2);color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:650}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+.danger{color:#ffc0ca;border-color:#75404d}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}
+.list{display:grid;gap:10px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.itemtitle{font-weight:700}.muted{color:var(--muted);font-size:12px}
+.pill{font-size:11px;border-radius:999px;padding:4px 8px;background:#392653;color:#e5d3ff;white-space:nowrap}
+.amount{font-weight:700;color:#d9bdff;margin-top:7px}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;border:1px dashed var(--line);border-radius:14px}
+.preview{max-width:100%;max-height:180px;border-radius:10px;margin-top:8px;display:block}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+small{color:var(--muted)}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><h1>ArtTrack 🎨</h1><div class="sub">Your personal commission studio</div></div><span class="pill">LOCAL STORAGE</span></div></header>
+<main>
+<section class="stats">
+ <div class="card"><div class="stat-label">Total commissions</div><div class="stat-value" id="totalCount">0</div></div>
+ <div class="card"><div class="stat-label">In progress</div><div class="stat-value" id="progressCount">0</div></div>
+ <div class="card"><div class="stat-label">Completed</div><div class="stat-value" id="completedCount">0</div></div>
+ <div class="card"><div class="stat-label">Total earnings (PHP)</div><div class="stat-value" id="earnings">₱0.00</div></div>
+</section>
+<nav>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="add">＋ New commission</button><button data-tab="orders">Commissions</button><button data-tab="settings">Settings & backup</button>
+</nav>
+<section id="dashboard" class="tab">
+ <div class="panel"><h2>Welcome to your studio</h2><p class="note">Keep track of each drawing, its deadline, progress, and payment. Your records are saved on this device.</p><h3>Recent commissions</h3><div id="recentList" class="list"></div></div>
+</section>
+<section id="add" class="tab hidden">
+ <div class="panel"><h2 id="formHeading">Add a commission</h2>
+ <form id="commissionForm">
+ <input type="hidden" id="editId">
+ <label>Customer name *</label><input id="customer" required maxlength="80" placeholder="Customer's name">
+ <label>Artwork / commission type *</label><input id="artwork" required maxlength="100" placeholder="e.g. Character portrait">
+ <div class="row"><div><label>Price *</label><input id="price" required type="number" min="0" step="0.01" placeholder="0.00"></div><div><label>Currency</label><select id="currency"><option value="PHP">Philippine Peso (₱)</option><option value="USD">US Dollar ($)</option></select></div></div>
+ <div class="row"><div><label>Amount paid</label><input id="paid" type="number" min="0" step="0.01" value="0"></div><div><label>Payment currency</label><select id="paidCurrency"><option value="PHP">PHP (₱)</option><option value="USD">USD ($)</option></select></div></div>
+ <div class="row"><div><label>Deadline</label><input id="deadline" type="date"></div><div><label>Order status</label><select id="status"><option>Pending</option><option>In Progress</option><option>For Approval</option><option>Completed</option><option>Cancelled</option></select></div></div>
+ <label>Notes</label><textarea id="notes" placeholder="Pose, colors, revision notes, etc."></textarea>
+ <label>Artwork reference / finished image (optional)</label><input id="artImage" type="file" accept="image/*"><div id="imagePreview"></div>
+ <div class="actions"><button class="primary" type="submit">Save commission</button><button class="secondary" type="button" id="clearForm">Clear form</button></div>
+ </form></div>
+</section>
+<section id="orders" class="tab hidden"><div class="panel"><h2>All commissions</h2><input id="filter" placeholder="Search customer or artwork..."><div style="height:10px"></div><div id="orderList" class="list"></div></div></section>
+<section id="settings" class="tab hidden">
+ <div class="panel"><h2>Currency settings</h2><label>Exchange rate (1 USD = how many PHP?)</label><input id="rate" type="number" min="0.01" step="0.01"><p class="note">This rate is manual, not live. Update it when needed. All dashboard earnings and balances are converted to Philippine pesos.</p><button class="primary" id="saveRate">Save exchange rate</button></div>
+ <div class="panel" style="margin-top:12px"><h2>Backup & restore</h2><p class="note">Export a backup regularly so records can be restored if the phone is changed or browser data is cleared.</p><div class="actions"><button class="primary" id="exportBtn">Export backup</button><label class="secondary" style="margin:0;display:inline-flex;align-items:center">Import backup<input id="importFile" type="file" accept="application/json" hidden></label></div></div>
+ <div class="panel" style="margin-top:12px"><h2>Reset records</h2><p class="note">This permanently clears all commissions on this device. Export a backup first if you may need the records later.</p><button class="secondary danger" id="resetBtn">Delete all commission records</button></div>
+</section>
+<p class="note" style="margin-top:16px">Privacy note: ArtTrack saves information in this browser on this device. It does not sync to another phone. If app/browser data is cleared or the app is uninstalled, records may be lost. Use Export backup regularly.</p>
+</main>
+<script>
+const KEY='arttrack_commissions_v1', RATE='arttrack_usd_rate_v1';
+let records=JSON.parse(localStorage.getItem(KEY)||'[]'), rate=Number(localStorage.getItem(RATE)||58), currentImage='';
+const $=id=>document.getElementById(id);
+const money=(n,c='PHP')=>new Intl.NumberFormat('en-PH',{style:'currency',currency:c}).format(Number(n)||0);
+const php=(amount,currency)=>Number(amount||0)*(currency==='USD'?rate:1);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(records));
+function switchTab(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='orders')renderOrders();if(tab==='dashboard')renderDashboard();}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function balance(r){return Math.max(0,php(r.price,r.currency)-php(r.paid,r.paidCurrency));}
+function card(r){return `<article class="item"><div class="itemtop"><div><div class="itemtitle">${esc(r.artwork)}</div><div class="muted">${esc(r.customer)}${r.deadline?' • Due '+esc(r.deadline):''}</div></div><span class="pill">${esc(r.status)}</span></div><div class="amount">${money(php(r.price,r.currency))} PHP equivalent</div><div class="muted">Price: ${money(r.price,r.currency)} • Paid: ${money(r.paid,r.paidCurrency)} • Balance: ${money(balance(r))}</div>${r.image?`<img class="preview" src="${r.image}" alt="Artwork preview">`:''}${r.notes?`<p class="note">${esc(r.notes)}</p>`:''}<div class="actions"><button class="secondary" onclick="editRecord('${r.id}')">Edit</button><button class="secondary danger" onclick="deleteRecord('${r.id}')">Delete</button></div></article>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderDashboard(){ $('totalCount').textContent=records.length;$('progressCount').textContent=records.filter(r=>r.status==='In Progress').length;$('completedCount').textContent=records.filter(r=>r.status==='Completed').length;let earned=records.reduce((a,r)=>a+php(r.paid,r.paidCurrency),0);$('earnings').textContent=money(earned);$('recentList').innerHTML=records.length?records.slice().sort((a,b)=>b.updated-a).slice(0,3).map(card).join(''):'<div class="empty">No commissions yet. Add your first order!</div>';}
+function renderOrders(){let q=$('filter').value.toLowerCase();let arr=records.filter(r=>(r.customer+' '+r.artwork+' '+r.status).toLowerCase().includes(q)).sort((a,b)=>b.updated-a);$('orderList').innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">No matching commissions.</div>';}
+$('filter').addEventListener('input',renderOrders);
+function clearForm(){ $('commissionForm').reset();$('editId').value='';$('paid').value='0';$('formHeading').textContent='Add a commission';currentImage='';$('imagePreview').innerHTML='';}
+$('clearForm').onclick=clearForm;
+$('artImage').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;if(f.size>1200000){alert('Please choose an image smaller than 1.2 MB to help keep local storage available.');e.target.value='';return;}let reader=new FileReader();reader.onload=()=>{currentImage=reader.result;$('imagePreview').innerHTML=`<img class="preview" src="${currentImage}" alt="Selected artwork">`;};reader.readAsDataURL(f);});
+$('commissionForm').addEventListener('submit',e=>{e.preventDefault();let id=$('editId').value||String(Date.now());let old=records.find(r=>r.id===id);let obj={id,customer:$('customer').value.trim(),artwork:$('artwork').value.trim(),price:Number($('price').value),currency:$('currency').value,paid:Number($('paid').value||0),paidCurrency:$('paidCurrency').value,deadline:$('deadline').value,status:$('status').value,notes:$('notes').value.trim(),image:currentImage||old?.image||'',updated:Date.now()};if(obj.paid<0||obj.price<0){alert('Amounts cannot be negative.');return;}records=records.filter(r=>r.id!==id);records.unshift(obj);save();clearForm();renderDashboard();switchTab('orders');});
+window.editRecord=id=>{let r=records.find(x=>x.id===id);if(!r)return;$('editId').value=r.id;$('customer').value=r.customer;$('artwork').value=r.artwork;$('price').value=r.price;$('currency').value=r.currency;$('paid').value=r.paid;$('paidCurrency').value=r.paidCurrency;$('deadline').value=r.deadline;$('status').value=r.status;$('notes').value=r.notes;currentImage=r.image||'';$('imagePreview').innerHTML=currentImage?`<img class="preview" src="${currentImage}" alt="Artwork preview">`:'';$('formHeading').textContent='Edit commission';switchTab('add');};
+window.deleteRecord=id=>{if(confirm('Delete this commission?')){records=records.filter(r=>r.id!==id);save();renderDashboard();renderOrders();}};
+$('rate').value=rate;$('saveRate').onclick=()=>{let v=Number($('rate').value);if(!v||v<=0){alert('Enter a valid exchange rate.');return;}rate=v;localStorage.setItem(RATE,String(rate));renderDashboard();renderOrders();alert('Exchange rate saved.');};
+$('exportBtn').onclick=()=>{let data={app:'ArtTrack',version:1,rate,records,exportedAt:new Date().toISOString()};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='arttrack-backup.json';a.click();URL.revokeObjectURL(a.href);};
+$('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!Array.isArray(d.records))throw Error();if(confirm('Import backup and replace the current commission list?')){records=d.records;rate=Number(d.rate)||rate;save();localStorage.setItem(RATE,String(rate));$('rate').value=rate;renderDashboard();renderOrders();alert('Backup restored.');}}catch(err){alert('This backup file is not valid.');}};rd.readAsText(f);e.target.value='';};
+$('resetBtn').onclick=()=>{if(confirm('Delete ALL commission records from this device?')){if(confirm('This cannot be undone unless you have a backup. Continue?')){records=[];save();renderDashboard();renderOrders();alert('All commission records have been cleared.');}}};
+renderDashboard();
+</script>
+</body></html>
