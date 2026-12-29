@@ -1,0 +1,9 @@
+{
+  "name": "ArtTrack",
+  "short_name": "ArtTrack",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#17151f",
+  "theme_color": "#17151f",
+  "description": "Drawing Commission Tracker"
+}
