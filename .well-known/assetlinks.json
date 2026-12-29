@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.arttrack.commissiontracker",
+      "sha256_cert_fingerprints": [
+        "4C:32:45:67:EC:7E:FC:23:77:E6:10:D0:5D:68:0C:BF:53:27:E2:79:40:3B:E6:DE:18:13:97:DA:92:69:D3:FB"
+      ]
+    }
+  }
+]
