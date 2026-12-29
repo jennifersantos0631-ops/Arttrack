@@ -13,6 +13,7 @@ main{max-width:1000px;margin:auto;padding:0 16px 40px}.stats{display:grid;grid-t
 @media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:480px){.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.orderhead{display:block}.pill{margin-top:7px}}
 </style>
+  <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <header><h1>✦ ArtTrack</h1><p>Your drawing commission workspace</p></header>
@@ -109,5 +110,14 @@ $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{co
 render();
 })();
 </script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("ArtTrack is ready"))
+      .catch(error => console.log("Service Worker error:", error));
+  });
+}
+ </script>
 </body>
 </html>
