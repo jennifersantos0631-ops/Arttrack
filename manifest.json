@@ -1,3 +1,4 @@
+
 {
   "id": "./",
   "name": "ArtTrack",
@@ -5,9 +6,10 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ADD8E6",
-  "theme_color": "#ADD8E6",
-  "description": "Drawing Commission Tracker",
+  "orientation": "portrait",
+  "background_color": "#100e18",
+  "theme_color": "#100e18",
+  "description": "ArtTrack - Drawing Commission Tracker",
   "icons": [
     {
       "src": "./icon-192.png",
