@@ -241,28 +241,35 @@ function loadRecords() {
   const data = safeParse(localStorage.getItem(STORAGE_KEY), []);
   records = Array.isArray(data) ? data : [];
 }
+
 function saveRecords() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
 }
+
 function getRate() {
   const n = Number(localStorage.getItem(RATE_KEY));
   return Number.isFinite(n) && n > 0 ? n : 58;
 }
+
 function money(value, currency='PHP') {
   const n = Number(value) || 0;
-  return (currency === 'USD' ? '$' : '₱') + n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (currency === 'USD' ? '$' : '₱') +
+    n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 }
+
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[ch]));
 }
+
 function openDB() {
   return new Promise(resolve => {
     if (!('indexedDB' in window)) return resolve(null);
     let request;
     try { request = indexedDB.open(DB_NAME, 1); }
     catch { return resolve(null); }
+
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE_NAME)) {
@@ -276,6 +283,7 @@ function openDB() {
     request.onerror = () => resolve(null);
   });
 }
+
 function imageTransaction(mode, operation) {
   return new Promise(resolve => {
     if (!db) return resolve(null);
@@ -283,6 +291,7 @@ function imageTransaction(mode, operation) {
       const tx = db.transaction(STORE_NAME, mode);
       const store = tx.objectStore(STORE_NAME);
       const result = operation(store);
+
       if (result) {
         result.onsuccess = () => resolve(result.result ?? null);
         result.onerror = () => resolve(null);
@@ -290,9 +299,12 @@ function imageTransaction(mode, operation) {
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => resolve(null);
       }
-    } catch { resolve(null); }
+    } catch {
+      resolve(null);
+    }
   });
 }
+
 function saveImage(key, blob) {
   return imageTransaction('readwrite', store => store.put(blob, key));
 }
@@ -302,6 +314,7 @@ function getImage(key) {
 function deleteImage(key) {
   return imageTransaction('readwrite', store => store.delete(key));
 }
+
 function fileToDataURL(blob) {
   return new Promise((resolve,reject) => {
     const reader = new FileReader();
@@ -310,56 +323,73 @@ function fileToDataURL(blob) {
     reader.readAsDataURL(blob);
   });
 }
+
 function dataURLToBlob(dataURL) {
   const parts = String(dataURL).split(',');
   const mime = (parts[0].match(/:(.*?);/) || [,'image/png'])[1];
   const binary = atob(parts[1] || '');
   const bytes = new Uint8Array(binary.length);
-  for (let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  for (let i=0;i<binary.length;i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
   return new Blob([bytes],{type:mime});
 }
+
 function imageKey(record) {
   return record.image || record.imageId || record.imageKey || null;
 }
+
 async function getRecordImage(record) {
   const key = imageKey(record);
   if (!key) return null;
   if (typeof key === 'string' && key.startsWith('data:image/')) {
-    try { return dataURLToBlob(key); } catch { return null; }
+    try { return dataURLToBlob(key); }
+    catch { return null; }
   }
   return await getImage(key);
 }
+
 function setPreview(blob) {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = null;
+
   if (!blob) {
     $('imagePreview').src = '';
     $('imagePreview').classList.add('hidden');
     return;
   }
+
   previewUrl = URL.createObjectURL(blob);
   $('imagePreview').src = previewUrl;
   $('imagePreview').classList.remove('hidden');
 }
+
 function showPage(name) {
-  document.querySelectorAll('.tabPage').forEach(page => page.classList.add('hidden'));
+  document.querySelectorAll('.tabPage').forEach(page => {
+    page.classList.add('hidden');
+  });
   $(name).classList.remove('hidden');
+
   document.querySelectorAll('.tab').forEach(tab => {
     tab.classList.toggle('active', tab.dataset.tab === name);
   });
 }
+
 function renderRecord(record, includeActions=true) {
   const customer = escapeHTML(record.customer || 'Unnamed customer');
   const artwork = escapeHTML(record.artwork || 'Untitled artwork');
   const status = escapeHTML(record.status || 'Pending');
   const price = money(record.price, record.currency || 'PHP');
-  const paid = money(record.paid ?? record.paidAmount ?? 0, record.paidCurrency || record.currency || 'PHP');
+  const paid = money(record.paid ?? record.paidAmount ?? 0,
+    record.paidCurrency || record.currency || 'PHP');
   const deadline = record.deadline ? escapeHTML(record.deadline) : 'No deadline';
+
   const actions = includeActions ? `
     <div class="row" style="margin-top:10px">
       <button class="secondary action" data-edit="${escapeHTML(record.id)}">Edit</button>
       <button class="danger action" data-delete="${escapeHTML(record.id)}">Delete</button>
     </div>` : '';
+
   return `<article class="record">
     <h3>${customer}</h3>
     <p><strong>${artwork}</strong></p>
@@ -371,13 +401,19 @@ function renderRecord(record, includeActions=true) {
     ${actions}
   </article>`;
 }
+
 async function renderImages(container) {
   const holders = container.querySelectorAll('[data-record-image]');
+
   for (const holder of holders) {
-    const record = records.find(item => String(item.id) === holder.dataset.recordImage);
+    const record = records.find(item =>
+      String(item.id) === holder.dataset.recordImage
+    );
     if (!record) continue;
+
     const blob = await getRecordImage(record);
-    if (!blob) continue;
+    if (!blob || !holder.isConnected) continue;
+
     const url = URL.createObjectURL(blob);
     const img = document.createElement('img');
     img.src = url;
@@ -387,10 +423,13 @@ async function renderImages(container) {
     holder.appendChild(img);
   }
 }
+
 function render() {
   $('totalCount').textContent = records.length;
-  $('pendingCount').textContent = records.filter(r => (r.status || 'Pending') === 'Pending').length;
-  $('completedCount').textContent = records.filter(r => r.status === 'Completed').length;
+  $('pendingCount').textContent =
+    records.filter(r => (r.status || 'Pending') === 'Pending').length;
+  $('completedCount').textContent =
+    records.filter(r => r.status === 'Completed').length;
 
   const recent = records.slice().reverse().slice(0,5);
   $('recentList').innerHTML = recent.length
@@ -403,6 +442,7 @@ function render() {
     String(r.artwork || '').toLowerCase().includes(term) ||
     String(r.status || '').toLowerCase().includes(term)
   );
+
   $('commissionList').innerHTML = filtered.length
     ? filtered.slice().reverse().map(r => renderRecord(r,true)).join('')
     : '<div class="empty">No commissions found.</div>';
@@ -410,6 +450,7 @@ function render() {
   renderImages($('recentList'));
   renderImages($('commissionList'));
 }
+
 function resetForm() {
   $('commissionForm').reset();
   $('price').value = 0;
@@ -422,11 +463,18 @@ function resetForm() {
   setPreview(null);
   $('removeImageBtn').classList.add('hidden');
 }
+
 async function openForm(id=null) {
   editingId = id;
   resetForm();
-  const record = id ? records.find(r => String(r.id) === String(id)) : null;
-  $('formTitle').textContent = record ? 'Edit Commission' : 'Add Commission';
+
+  const record = id
+    ? records.find(r => String(r.id) === String(id))
+    : null;
+
+  $('formTitle').textContent = record
+    ? 'Edit Commission'
+    : 'Add Commission';
 
   if (record) {
     $('customer').value = record.customer || '';
@@ -434,7 +482,8 @@ async function openForm(id=null) {
     $('price').value = record.price ?? 0;
     $('currency').value = record.currency || 'PHP';
     $('paid').value = record.paid ?? record.paidAmount ?? 0;
-    $('paidCurrency').value = record.paidCurrency || record.currency || 'PHP';
+    $('paidCurrency').value =
+      record.paidCurrency || record.currency || 'PHP';
     $('deadline').value = record.deadline || '';
     $('status').value = record.status || 'Pending';
     $('notes').value = record.notes || '';
@@ -442,18 +491,26 @@ async function openForm(id=null) {
   }
 
   $('formPanel').classList.remove('hidden');
-  $('formPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  $('formPanel').scrollIntoView({
+    behavior:'smooth',
+    block:'start'
+  });
 
   if (record) {
-    try { setPreview(await getRecordImage(record)); }
-    catch { setPreview(null); }
+    try {
+      setPreview(await getRecordImage(record));
+    } catch {
+      setPreview(null);
+    }
   }
 }
+
 function closeForm() {
   $('formPanel').classList.add('hidden');
   editingId = null;
   resetForm();
 }
+
 $('newBtn').addEventListener('click', () => openForm());
 $('newBtn2').addEventListener('click', () => openForm());
 $('cancelBtn').addEventListener('click', closeForm);
@@ -464,21 +521,25 @@ document.querySelectorAll('.tab').forEach(tab => {
     $('formPanel').classList.add('hidden');
   });
 });
+
 $('searchInput').addEventListener('input', render);
 
 $('imageUpload').addEventListener('change', event => {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
+
   if (!file.type.startsWith('image/')) {
     alert('Please select an image file.');
     event.target.value = '';
     return;
   }
+
   selectedImageBlob = file;
   removeCurrentImage = false;
   setPreview(file);
   $('removeImageBtn').classList.remove('hidden');
 });
+
 $('removeImageBtn').addEventListener('click', () => {
   selectedImageBlob = null;
   removeCurrentImage = true;
@@ -488,21 +549,30 @@ $('removeImageBtn').addEventListener('click', () => {
 
 $('commissionForm').addEventListener('submit', async event => {
   event.preventDefault();
+
   const customer = $('customer').value.trim();
   const artwork = $('artwork').value.trim();
+
   if (!customer || !artwork) {
     alert('Please enter the customer and artwork name.');
     return;
   }
 
-  const existing = editingId ? records.find(r => String(r.id) === String(editingId)) : null;
-  const id = existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  const existing = editingId
+    ? records.find(r => String(r.id) === String(editingId))
+    : null;
+
+  const id = existing
+    ? existing.id
+    : (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+
   let image = existing ? imageKey(existing) : null;
 
   if (removeCurrentImage && image) {
     await deleteImage(image);
     image = null;
   }
+
   if (selectedImageBlob) {
     const newKey = 'arttrack_' + id;
     await saveImage(newKey, selectedImageBlob);
@@ -526,10 +596,13 @@ $('commissionForm').addEventListener('submit', async event => {
   };
 
   if (existing) {
-    records = records.map(r => String(r.id) === String(id) ? record : r);
+    records = records.map(r =>
+      String(r.id) === String(id) ? record : r
+    );
   } else {
     records.push(record);
   }
+
   saveRecords();
   closeForm();
   render();
@@ -543,12 +616,16 @@ document.addEventListener('click', async event => {
   if (editButton) {
     await openForm(editButton.dataset.edit);
   }
+
   if (deleteButton) {
     const id = deleteButton.dataset.delete;
     if (!confirm('Delete this commission?')) return;
+
     const record = records.find(r => String(r.id) === String(id));
     const key = record && imageKey(record);
+
     if (key) await deleteImage(key);
+
     records = records.filter(r => String(r.id) !== String(id));
     saveRecords();
     render();
@@ -556,12 +633,15 @@ document.addEventListener('click', async event => {
 });
 
 $('exchangeRate').value = getRate();
+
 $('saveRateBtn').addEventListener('click', () => {
   const rate = Number($('exchangeRate').value);
+
   if (!Number.isFinite(rate) || rate <= 0) {
     alert('Enter a valid exchange rate.');
     return;
   }
+
   localStorage.setItem(RATE_KEY, String(rate));
   alert('Exchange rate saved.');
 });
@@ -569,13 +649,112 @@ $('saveRateBtn').addEventListener('click', () => {
 $('exportBtn').addEventListener('click', async () => {
   try {
     const backupRecords = [];
+
     for (const record of records) {
       const copy = {...record};
       const blob = await getRecordImage(record);
-      if (blob) copy.imageData = await fileToDataURL(blob);
+
+      if (blob) {
+        copy.imageData = await fileToDataURL(blob);
+      }
+
       backupRecords.push(copy);
     }
+
     const backup = {
       app: 'ArtTrack',
       version: 1,
-      export
+      exportedAt: new Date().toISOString(),
+      exchangeRate: getRate(),
+      records: backupRecords
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup,null,2)],
+      {type:'application/json'}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ArtTrack-backup-' +
+      new Date().toISOString().slice(0,10) + '.json';
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+  } catch (error) {
+    alert('Backup could not be created. Please try again.');
+  }
+});
+
+$('importBtn').addEventListener('click', async () => {
+  const file = $('importFile').files &&
+    $('importFile').files[0];
+
+  if (!file) {
+    alert('Please choose a backup JSON file first.');
+    return;
+  }
+
+  if (!confirm(
+    'Importing a backup will replace the current commission list. Continue?'
+  )) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    const imported = Array.isArray(data) ? data : data.records;
+
+    if (!Array.isArray(imported)) {
+      throw new Error('Invalid backup');
+    }
+
+    const restored = [];
+
+    for (const original of imported) {
+      const record = {...original};
+
+      if (record.imageData) {
+        const key = 'arttrack_' +
+          (record.id || Date.now() + Math.random());
+
+        await saveImage(key, dataURLToBlob(record.imageData));
+        record.image = key;
+        delete record.imageData;
+      }
+
+      restored.push(record);
+    }
+
+    records = restored;
+    saveRecords();
+
+    if (data.exchangeRate && Number(data.exchangeRate) > 0) {
+      localStorage.setItem(RATE_KEY,String(data.exchangeRate));
+      $('exchangeRate').value = data.exchangeRate;
+    }
+
+    $('importFile').value = '';
+    render();
+    alert('Backup imported successfully.');
+    showPage('commissions');
+  } catch (error) {
+    alert(
+      'Import failed. Please check that the selected file is a valid ArtTrack backup.'
+    );
+  }
+});
+
+async function init() {
+  await openDB();
+  loadRecords();
+  render();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
