@@ -471,7 +471,21 @@ textarea {
 (function() {
 
 const $ = id => document.getElementById(id);
+$('artImage').addEventListener('change', function () {
+  const file = this.files[0];
+  const preview = $('imagePreview');
 
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function (e) {
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+  };
+
+  reader.readAsDataURL(file);
+});
 const KEY = 'arttrack_commissions_v1';
 const RATE = 'arttrack_usd_rate_v1';
 
@@ -620,6 +634,10 @@ function openForm(id) {
 
   const x = records.find(r => r.id === id);
 
+  const preview = $('imagePreview');
+  preview.src = '';
+  preview.style.display = 'none';
+
   if (x) {
     $('customer').value = x.customer;
     $('artwork').value = x.artwork;
@@ -630,6 +648,11 @@ function openForm(id) {
     $('deadline').value = x.deadline || '';
     $('status').value = x.status;
     $('notes').value = x.notes || '';
+
+    if (x.image) {
+      preview.src = x.image;
+      preview.style.display = 'block';
+    }
   }
 
   $('formTitle').textContent =
@@ -654,18 +677,19 @@ $('commissionForm').onsubmit = e => {
   const old = records.find(r => r.id === editing);
 
   const item = {
-    id: editing || String(Date.now()),
-    customer: $('customer').value.trim(),
-    artwork: $('artwork').value.trim(),
-    price: Number($('price').value),
-    currency: $('currency').value,
-    paid: Number($('paid').value) || 0,
-    paidCurrency: $('paidCurrency').value,
-    deadline: $('deadline').value,
-    status: $('status').value,
-    notes: $('notes').value.trim(),
-    created: old?.created || Date.now()
-  };
+  id: editing || String(Date.now()),
+  customer: $('customer').value.trim(),
+  artwork: $('artwork').value.trim(),
+  image: $('imagePreview').src || old?.image || '',
+  price: Number($('price').value),
+  currency: $('currency').value,
+  paid: Number($('paid').value) || 0,
+  paidCurrency: $('paidCurrency').value,
+  deadline: $('deadline').value,
+  status: $('status').value,
+  notes: $('notes').value.trim(),
+  created: old?.created || Date.now()
+};
 
   if (editing) {
     records = records.map(r =>
