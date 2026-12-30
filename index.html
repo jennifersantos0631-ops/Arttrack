@@ -5,941 +5,577 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dff3ff">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ArtTrack">
-
-<title>ArtTrack — Commission Tracker</title>
-<link rel="manifest" href="./manifest.json">
-
+<title>ArtTrack</title>
 <style>
 :root {
-  --bg: #e8f6ff;
-  --panel: #ffffff;
-  --panel2: #d8efff;
-  --line: #b9def5;
-  --text: #18364d;
-  --muted: #66849a;
-  --blue: #66bdf2;
-  --blue2: #2998db;
-  --green: #168653;
-  --yellow: #a66c00;
-  --red: #d64b65;
+  --bg:#eaf7ff;
+  --panel:#ffffff;
+  --blue:#5aa9e6;
+  --dark:#245477;
+  --line:#c9e5f7;
+  --muted:#66849a;
+  --danger:#d9534f;
 }
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;width:100%;min-height:100%;
+  background:var(--bg);color:var(--dark);
+  font-family:Arial,sans-serif;
+  overflow-x:hidden;overflow-y:auto;
+  -webkit-text-size-adjust:100%;
 }
-
-html {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  background: var(--bg);
-  touch-action: auto;
+body{min-height:100vh;min-height:100dvh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.app{width:100%;max-width:850px;margin:auto;padding:16px}
+header{
+  padding:20px;border-radius:20px;
+  background:linear-gradient(135deg,#bde5ff,#e5f5ff);
+  margin-bottom:15px;
 }
-
-body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  min-width: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  background: linear-gradient(145deg, #e8f6ff, #d8efff);
-  color: var(--text);
-  font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: auto;
-  touch-action: auto;
+header h1{margin:0 0 5px;font-size:27px}
+header p{margin:0;color:#50758f}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:17px;padding:16px;margin-bottom:14px;
+  box-shadow:0 3px 12px #80b9d51c;
 }
-
-header {
-  width: 100%;
-  max-width: 1000px;
-  margin: auto;
-  padding: calc(22px + env(safe-area-inset-top)) 18px 14px;
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px}
+.tab{
+  border:1px solid var(--line);background:#fff;color:var(--dark);
+  padding:11px 15px;border-radius:12px;white-space:nowrap;
 }
-
-h1 {
-  margin: 0;
-  font-size: 27px;
-  color: #1976ad;
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.primary{background:var(--blue);color:white;border:0}
+button.secondary{background:#e7f5ff;color:var(--dark);border:1px solid var(--line)}
+button.danger{background:#fff0ef;color:var(--danger);border:1px solid #f2c7c4}
+.action{padding:11px 15px;border-radius:11px}
+input,select,textarea{
+  width:100%;padding:12px;border:1px solid var(--line);
+  border-radius:10px;background:#fbfdff;color:var(--dark);
+  outline:none;min-width:0;
 }
-
-header p {
-  margin: 5px 0 0;
-  color: var(--muted);
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:85px;resize:vertical}
+label{display:block;font-weight:600;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#edf8ff;border-radius:13px;padding:12px;min-width:0}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
+.record{
+  border:1px solid var(--line);border-radius:14px;
+  padding:13px;margin-top:10px;background:#fcfeff;
 }
-
-main {
-  width: 100%;
-  max-width: 1000px;
-  margin: auto;
-  padding: 0 16px calc(40px + env(safe-area-inset-bottom));
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin: 12px 0 18px;
-}
-
-.stat, .panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 15px;
-  box-shadow: 0 5px 18px #3988b51a;
-}
-
-.stat small {
-  color: var(--muted);
-}
-
-.stat strong {
-  display: block;
-  font-size: 22px;
-  margin-top: 5px;
-  overflow-wrap: anywhere;
-}
-
-.toolbar {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin: 12px 0;
-}
-
-.btn {
-  border: 0;
-  border-radius: 11px;
-  padding: 12px 15px;
-  font-weight: 700;
-  background: var(--blue);
-  color: #10344d;
-  cursor: pointer;
-  font: inherit;
-  touch-action: manipulation;
-}
-
-.btn:active {
-  transform: scale(.97);
-}
-
-.btn.secondary {
-  background: var(--panel2);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
-
-.btn.danger {
-  background: #ffe0e7;
-  color: #a32c48;
-}
-
-.panel {
-  margin: 14px 0;
-}
-
-.panel h2 {
-  font-size: 18px;
-  margin: 0 0 13px;
-}
-
-.formgrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 11px;
-}
-
-label {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  margin-bottom: 5px;
-}
-
-input, select, textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #f7fcff;
-  color: var(--text);
-  font: inherit;
-  font-size: 16px;
-}
-
-input:focus, select:focus, textarea:focus {
-  outline: 2px solid var(--blue);
-  border-color: var(--blue);
-}
-
-input[type="file"] {
-  font-size: 14px;
-}
-
-textarea {
-  min-height: 80px;
-  resize: vertical;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-
-.image-preview {
-  display: none;
-  width: 100%;
-  max-height: 280px;
-  object-fit: contain;
-  margin-top: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: #f2faff;
-}
-
-.order-image {
-  display: block;
-  width: 100%;
-  max-height: 280px;
-  object-fit: contain;
-  margin: 12px 0;
-  border-radius: 12px;
-  background: #eaf7ff;
-  border: 1px solid var(--line);
-}
-
-.orders {
-  display: grid;
-  gap: 10px;
-}
-
-.order {
-  background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 14px;
-  overflow-wrap: anywhere;
-}
-
-.orderhead {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: start;
-}
-
-.order h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
-}
-
-.muted {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.pill {
-  display: inline-block;
-  border-radius: 30px;
-  padding: 5px 10px;
-  background: #dff2ff;
-  color: #236b98;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.orderfoot {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: center;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-
-.actions {
-  display: flex;
-  gap: 7px;
-}
-
-.actions button {
-  padding: 8px 11px;
-  font-size: 12px;
-}
-
-.empty {
-  text-align: center;
-  color: var(--muted);
-  padding: 22px;
-}
-
-.note {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.hidden {
-  display: none !important;
-}
-
-#formPanel {
-  scroll-margin-top: 15px;
-}
-
-@media (min-width: 650px) {
-  .stats {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-@media (max-width: 480px) {
-  header {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  main {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .formgrid {
-    grid-template-columns: 1fr;
-  }
-
-  .wide {
-    grid-column: auto;
-  }
-
-  .orderhead {
-    display: block;
-  }
-
-  .pill {
-    margin-top: 7px;
-  }
-
-  .toolbar .btn {
-    flex: 1 1 auto;
-  }
-
-  .orderfoot {
-    align-items: flex-start;
-  }
+.record h3{margin:0 0 5px}
+.record p{margin:5px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.record img{width:100%;max-height:210px;object-fit:contain;border-radius:10px;margin-top:9px;background:#edf8ff}
+.status{display:inline-block;background:#e5f4ff;border-radius:20px;padding:5px 9px;font-size:12px}
+.hidden{display:none!important}
+.small{font-size:13px;color:var(--muted)}
+#formPanel{scroll-margin-top:12px}
+.preview{max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(max-width:520px){
+ .app{padding:10px}
+ .grid{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stat{padding:9px}
+ .stat strong{font-size:15px}
 }
 </style>
 </head>
-
 <body>
-
+<div class="app">
 <header>
-  <h1>✦ ArtTrack</h1>
-  <p>Your drawing commission workspace</p>
+  <h1>🎨 ArtTrack</h1>
+  <p>Your commission tracker</p>
 </header>
 
-<main>
+<div class="tabs">
+  <button class="tab active" data-tab="dashboard">Dashboard</button>
+  <button class="tab" data-tab="commissions">Commissions</button>
+  <button class="tab" data-tab="backup">Backup</button>
+</div>
 
-<section class="stats">
-  <div class="stat">
-    <small>Total commissions</small>
-    <strong id="totalCount">0</strong>
+<section id="dashboard" class="tabPage">
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h2 style="margin:0">Overview</h2>
+        <p class="small">Your commission summary</p>
+      </div>
+      <button class="primary action" id="newBtn">+ Add Commission</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Total</small><strong id="totalCount">0</strong></div>
+      <div class="stat"><small>Pending</small><strong id="pendingCount">0</strong></div>
+      <div class="stat"><small>Completed</small><strong id="completedCount">0</strong></div>
+    </div>
   </div>
-  <div class="stat">
-    <small>In progress</small>
-    <strong id="progressCount">0</strong>
-  </div>
-  <div class="stat">
-    <small>Completed</small>
-    <strong id="completedCount">0</strong>
-  </div>
-  <div class="stat">
-    <small>Paid earnings (PHP)</small>
-    <strong id="earnings">₱0.00</strong>
+  <div class="panel">
+    <h3>Recent Commissions</h3>
+    <div id="recentList"></div>
   </div>
 </section>
 
-<div class="toolbar">
-  <button class="btn" id="newBtn">＋ Add commission</button>
-  <button class="btn secondary" id="exportBtn">Export backup</button>
-  <button class="btn secondary" id="importBtn">Import backup</button>
-  <input class="hidden" type="file" id="importFile" accept="application/json">
-</div>
+<section id="commissions" class="tabPage hidden">
+  <div class="panel">
+    <div class="row">
+      <h2 style="margin:0">Commissions</h2>
+      <button class="primary action" id="newBtn2">+ Add</button>
+    </div>
+    <label for="searchInput">Search commissions</label>
+    <input id="searchInput" placeholder="Search customer or artwork...">
+    <div id="commissionList"></div>
+  </div>
+</section>
 
-<section class="panel hidden" id="formPanel">
-  <h2 id="formTitle">Add commission</h2>
-
+<section id="formPanel" class="panel hidden">
+  <h2 id="formTitle">Add Commission</h2>
   <form id="commissionForm">
-    <div class="formgrid">
+    <label for="customer">Customer name *</label>
+    <input id="customer" required maxlength="100" placeholder="Customer name">
 
+    <label for="artwork">Artwork / Commission *</label>
+    <input id="artwork" required maxlength="150" placeholder="Artwork description">
+
+    <div class="grid">
       <div>
-        <label for="customer">Customer name *</label>
-        <input id="customer" required maxlength="80" placeholder="Customer name">
+        <label for="price">Price</label>
+        <input id="price" type="number" min="0" step="0.01" value="0">
       </div>
-
       <div>
-        <label for="artwork">Artwork / commission *</label>
-        <input id="artwork" required maxlength="100" placeholder="e.g. Portrait drawing">
+        <label for="currency">Currency</label>
+        <select id="currency"><option>PHP</option><option>USD</option></select>
       </div>
+    </div>
 
-      <div class="wide">
-        <label for="artImage">Upload Artwork Image</label>
-        <input id="artImage" type="file" accept="image/*">
-        <img id="imagePreview" class="image-preview" alt="Artwork Preview">
-        <p class="note">Choose an artwork image from your device.</p>
-      </div>
-
-      <div>
-        <label for="price">Commission price *</label>
-        <input id="price" required type="number" min="0" step="0.01" placeholder="0.00">
-      </div>
-
-      <div>
-        <label for="currency">Price currency</label>
-        <select id="currency">
-          <option value="PHP">Philippine Peso (₱)</option>
-          <option value="USD">US Dollar ($)</option>
-        </select>
-      </div>
-
+    <div class="grid">
       <div>
         <label for="paid">Amount paid</label>
         <input id="paid" type="number" min="0" step="0.01" value="0">
       </div>
-
       <div>
-        <label for="paidCurrency">Payment currency</label>
-        <select id="paidCurrency">
-          <option value="PHP">Philippine Peso (₱)</option>
-          <option value="USD">US Dollar ($)</option>
-        </select>
+        <label for="paidCurrency">Paid currency</label>
+        <select id="paidCurrency"><option>PHP</option><option>USD</option></select>
       </div>
-
-      <div>
-        <label for="deadline">Deadline</label>
-        <input id="deadline" type="date">
-      </div>
-
-      <div>
-        <label for="status">Status</label>
-        <select id="status">
-          <option>Pending</option>
-          <option>In Progress</option>
-          <option>For Approval</option>
-          <option>Completed</option>
-          <option>Cancelled</option>
-        </select>
-      </div>
-
-      <div class="wide">
-        <label for="notes">Notes</label>
-        <textarea id="notes" placeholder="Extra details, revisions, or reminders"></textarea>
-      </div>
-
     </div>
 
-    <div class="toolbar">
-      <button class="btn" type="submit" id="saveBtn">Save commission</button>
-      <button class="btn secondary" type="button" id="cancelBtn">Cancel</button>
+    <label for="deadline">Deadline</label>
+    <input id="deadline" type="date">
+
+    <label for="status">Status</label>
+    <select id="status">
+      <option>Pending</option>
+      <option>In Progress</option>
+      <option>For Approval</option>
+      <option>Completed</option>
+      <option>Cancelled</option>
+    </select>
+
+    <label for="notes">Notes</label>
+    <textarea id="notes" placeholder="Additional details..."></textarea>
+
+    <label for="imageUpload">Artwork image</label>
+    <input id="imageUpload" type="file" accept="image/*">
+    <img id="imagePreview" class="preview hidden" alt="Image preview">
+    <button type="button" id="removeImageBtn" class="secondary action hidden" style="margin-top:8px">Remove image</button>
+
+    <div class="row" style="margin-top:18px">
+      <button type="submit" class="primary action">Save Commission</button>
+      <button type="button" id="cancelBtn" class="secondary action">Cancel</button>
     </div>
   </form>
 </section>
 
-<section class="panel">
-  <h2>Commission list</h2>
-  <input id="search" placeholder="Search customer or artwork...">
-  <div class="orders" id="orders" style="margin-top:12px"></div>
-</section>
-
-<section class="panel">
-  <h2>Currency settings</h2>
-  <label for="rate">USD to PHP exchange rate (₱ per $1)</label>
-  <div style="display:flex;gap:9px">
-    <input id="rate" type="number" min="0.01" step="0.01">
-    <button class="btn secondary" id="saveRate" type="button">Save rate</button>
+<section id="backup" class="tabPage hidden">
+  <div class="panel">
+    <h2>Backup & Restore</h2>
+    <p class="small">Download a backup of your commissions and uploaded images. Keep the file somewhere safe.</p>
+    <button id="exportBtn" class="primary action" style="width:100%">Export Backup (JSON)</button>
+    <label for="importFile">Restore from backup</label>
+    <input id="importFile" type="file" accept=".json,application/json">
+    <button id="importBtn" class="secondary action" style="width:100%;margin-top:10px">Import Backup</button>
+    <p class="small">Importing a backup replaces the current commission list. Export your current data first.</p>
   </div>
-  <p class="note">
-    The default rate is an example only, not a live exchange rate.
-    Update it when needed. USD amounts are converted to PHP using this rate.
-  </p>
+  <div class="panel">
+    <h3>Currency conversion</h3>
+    <label for="exchangeRate">USD to PHP exchange rate</label>
+    <input id="exchangeRate" type="number" min="0.01" step="0.01">
+    <button id="saveRateBtn" class="primary action" style="margin-top:10px">Save Rate</button>
+  </div>
 </section>
 
-<p class="note">
-  Privacy: records are saved in this browser on this device.
-  Export a backup regularly. Clearing browser data may erase commissions.
-  Import a backup to restore records.
-</p>
-
-</main>
+<footer>ArtTrack · Commission Manager</footer>
+</div>
 
 <script>
-(function() {
+(() => {
 'use strict';
 
-const $ = id => document.getElementById(id);
-
-const KEY = 'arttrack_commissions_v1';
-const RATE = 'arttrack_usd_rate_v1';
+const STORAGE_KEY = 'arttrack_commissions_v1';
+const RATE_KEY = 'arttrack_usd_rate_v1';
 const DB_NAME = 'ArtTrackImages';
-const DB_VERSION = 1;
-const STORE = 'images';
+const STORE_NAME = 'images';
 
+const $ = id => document.getElementById(id);
 let records = [];
-let editing = null;
-let rate = Number(localStorage.getItem(RATE)) || 58;
-let selectedImage = null;
-let previewURL = null;
-let renderVersion = 0;
+let editingId = null;
+let selectedImageBlob = null;
+let removeCurrentImage = false;
+let previewUrl = null;
+let db = null;
 
-try {
-  records = JSON.parse(localStorage.getItem(KEY) || '[]');
-  if (!Array.isArray(records)) records = [];
-} catch(e) {
-  records = [];
+function safeParse(value, fallback) {
+  try { return value ? JSON.parse(value) : fallback; }
+  catch { return fallback; }
 }
 
+function loadRecords() {
+  const data = safeParse(localStorage.getItem(STORAGE_KEY), []);
+  records = Array.isArray(data) ? data : [];
+}
+function saveRecords() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+function getRate() {
+  const n = Number(localStorage.getItem(RATE_KEY));
+  return Number.isFinite(n) && n > 0 ? n : 58;
+}
+function money(value, currency='PHP') {
+  const n = Number(value) || 0;
+  return (currency === 'USD' ? '$' : '₱') + n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[ch]));
+}
 function openDB() {
-  return new Promise((resolve, reject) => {
-    if (!window.indexedDB) {
-      reject(new Error('Image storage is not supported.'));
-      return;
-    }
-
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
-
+  return new Promise(resolve => {
+    if (!('indexedDB' in window)) return resolve(null);
+    let request;
+    try { request = indexedDB.open(DB_NAME, 1); }
+    catch { return resolve(null); }
     request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        db.createObjectStore(STORE, { keyPath: 'id' });
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) {
+        database.createObjectStore(STORE_NAME);
       }
     };
-
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function saveImage(id, blob) {
-  const db = await openDB();
-
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put({ id, blob });
-
-    tx.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-
-    tx.onerror = () => {
-      db.close();
-      reject(tx.error);
-    };
-  });
-}
-
-async function getImage(id) {
-  const db = await openDB();
-
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const request = tx.objectStore(STORE).get(id);
-
     request.onsuccess = () => {
-      const result = request.result;
-      db.close();
-      resolve(result ? result.blob : null);
+      db = request.result;
+      resolve(db);
     };
-
-    request.onerror = () => {
-      db.close();
-      reject(request.error);
-    };
+    request.onerror = () => resolve(null);
   });
 }
-
-async function deleteImage(id) {
-  const db = await openDB();
-
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).delete(id);
-
-    tx.oncomplete = () => {
-      db.close();
-      resolve();
-    };
-
-    tx.onerror = () => {
-      db.close();
-      reject(tx.error);
-    };
-  });
-}
-
-function persist() {
-  localStorage.setItem(KEY, JSON.stringify(records));
-  render();
-}
-
-const php = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-});
-
-const convert = (n, c) =>
-  Number(n || 0) * (c === 'USD' ? rate : 1);
-
-function clearPreview() {
-  if (previewURL) {
-    URL.revokeObjectURL(previewURL);
-    previewURL = null;
-  }
-
-  $('imagePreview').src = '';
-  $('imagePreview').style.display = 'none';
-}
-
-async function showSavedImage(id, legacyImage) {
-  clearPreview();
-
-  if (legacyImage) {
-    $('imagePreview').src = legacyImage;
-    $('imagePreview').style.display = 'block';
-    return;
-  }
-
-  try {
-    const blob = await getImage(id);
-
-    if (blob) {
-      previewURL = URL.createObjectURL(blob);
-      $('imagePreview').src = previewURL;
-      $('imagePreview').style.display = 'block';
-    }
-  } catch(error) {
-    console.error('Could not load image:', error);
-  }
-}
-
-$('artImage').addEventListener('change', function() {
-  const file = this.files && this.files[0];
-
-  if (!file) return;
-
-  if (!file.type.startsWith('image/')) {
-    alert('Please select an image file.');
-    this.value = '';
-    return;
-  }
-
-  if (previewURL) {
-    URL.revokeObjectURL(previewURL);
-    previewURL = null;
-  }
-
-  selectedImage = file;
-  previewURL = URL.createObjectURL(file);
-
-  $('imagePreview').src = previewURL;
-  $('imagePreview').style.display = 'block';
-});
-
-$('rate').value = rate;
-
-function render() {
-  const version = ++renderVersion;
-
-  $('totalCount').textContent = records.length;
-
-  $('progressCount').textContent =
-    records.filter(x => x.status === 'In Progress').length;
-
-  $('completedCount').textContent =
-    records.filter(x => x.status === 'Completed').length;
-
-  $('earnings').textContent = php(
-    records.reduce((s, x) =>
-      s + convert(x.paid, x.paidCurrency), 0)
-  );
-
-  const q = $('search').value.toLowerCase().trim();
-
-  const list = records.filter(x =>
-    (x.customer + ' ' + x.artwork).toLowerCase().includes(q)
-  );
-
-  $('orders').innerHTML = '';
-
-  if (!list.length) {
-    $('orders').innerHTML =
-      '<div class="empty">No commissions yet. Tap “Add commission” to get started.</div>';
-    return;
-  }
-
-  list.forEach(x => {
-    const due = x.deadline ? ' · Due ' + x.deadline : '';
-
-    const el = document.createElement('article');
-    el.className = 'order';
-
-    const head = document.createElement('div');
-    head.className = 'orderhead';
-
-    const info = document.createElement('div');
-
-    const h = document.createElement('h3');
-    h.textContent = x.artwork;
-
-    const sub = document.createElement('div');
-    sub.className = 'muted';
-    sub.textContent = 'Customer: ' + x.customer + due;
-
-    info.append(h, sub);
-
-    const pill = document.createElement('span');
-    pill.className = 'pill';
-    pill.textContent = x.status;
-
-    head.append(info, pill);
-    el.append(head);
-
-    const image = document.createElement('img');
-    image.className = 'order-image';
-    image.alt = 'Artwork image';
-    image.style.display = 'none';
-
-    el.append(image);
-
-    const foot = document.createElement('div');
-    foot.className = 'orderfoot';
-
-    const money = document.createElement('div');
-    money.innerHTML =
-      '<strong>' + php(convert(x.price, x.currency)) +
-      '</strong><div class="muted">Paid: ' +
-      php(convert(x.paid, x.paidCurrency)) +
-      ' · Balance: ' +
-      php(Math.max(0,
-        convert(x.price, x.currency) -
-        convert(x.paid, x.paidCurrency)
-      )) +
-      '</div>';
-
-    const acts = document.createElement('div');
-    acts.className = 'actions';
-
-    const edit = document.createElement('button');
-    edit.className = 'btn secondary';
-    edit.textContent = 'Edit';
-    edit.onclick = () => openForm(x.id);
-
-    const del = document.createElement('button');
-    del.className = 'btn danger';
-    del.textContent = 'Delete';
-
-    del.onclick = async () => {
-      if (confirm('Delete this commission?')) {
-        records = records.filter(r => r.id !== x.id);
-
-        try {
-          await deleteImage(x.id);
-        } catch(error) {
-          console.error(error);
-        }
-
-        persist();
+function imageTransaction(mode, operation) {
+  return new Promise(resolve => {
+    if (!db) return resolve(null);
+    try {
+      const tx = db.transaction(STORE_NAME, mode);
+      const store = tx.objectStore(STORE_NAME);
+      const result = operation(store);
+      if (result) {
+        result.onsuccess = () => resolve(result.result ?? null);
+        result.onerror = () => resolve(null);
+      } else {
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(null);
       }
-    };
-
-    acts.append(edit, del);
-    foot.append(money, acts);
-    el.append(foot);
-
-    if (x.notes) {
-      const n = document.createElement('p');
-      n.className = 'muted';
-      n.textContent = x.notes;
-      el.append(n);
-    }
-
-    $('orders').append(el);
-
-    (async () => {
-      try {
-        let blob = await getImage(x.id);
-
-        if (!blob && x.image) {
-          image.src = x.image;
-        } else if (blob) {
-          image.src = URL.createObjectURL(blob);
-        }
-
-        if (image.src && version === renderVersion) {
-          image.style.display = 'block';
-        }
-      } catch(error) {
-        console.error('Image display error:', error);
-      }
-    })();
+    } catch { resolve(null); }
   });
 }
-
-async function openForm(id) {
-  editing = id || null;
-  selectedImage = null;
-
-  $('commissionForm').reset();
-  $('paid').value = 0;
-  $('status').value = 'Pending';
-  $('currency').value = 'PHP';
-  $('paidCurrency').value = 'PHP';
-
-  clearPreview();
-
-  const x = records.find(r => r.id === id);
-
-  if (x) {
-    $('customer').value = x.customer;
-    $('artwork').value = x.artwork;
-    $('price').value = x.price;
-    $('currency').value = x.currency;
-    $('paid').value = x.paid;
-    $('paidCurrency').value = x.paidCurrency;
-    $('deadline').value = x.deadline || '';
-    $('status').value = x.status;
-    $('notes').value = x.notes || '';
-
-    await showSavedImage(x.id, x.image || '');
-  }
-
-  $('formTitle').textContent =
-    x ? 'Edit commission' : 'Add commission';
-
-  $('formPanel').classList.remove('hidden');
-
-  $('formPanel').scrollIntoView({
-    behavior: 'smooth',
-    block: 'start'
-  });
+function saveImage(key, blob) {
+  return imageTransaction('readwrite', store => store.put(blob, key));
 }
-
-$('newBtn').onclick = () => openForm();
-
-$('cancelBtn').onclick = () => {
-  $('formPanel').classList.add('hidden');
-  selectedImage = null;
-  clearPreview();
-};
-
-$('commissionForm').onsubmit = async e => {
-  e.preventDefault();
-
-  const saveBtn = $('saveBtn');
-  saveBtn.disabled = true;
-  saveBtn.textContent = 'Saving...';
-
-  try {
-    const old = records.find(r => r.id === editing);
-    const id = editing || String(Date.now());
-
-    if (selectedImage) {
-      await saveImage(id, selectedImage);
-    }
-
-    const item = {
-      id,
-      customer: $('customer').value.trim(),
-      artwork: $('artwork').value.trim(),
-      price: Number($('price').value),
-      currency: $('currency').value,
-      paid: Number($('paid').value) || 0,
-      paidCurrency: $('paidCurrency').value,
-      deadline: $('deadline').value,
-      status: $('status').value,
-      notes: $('notes').value.trim(),
-      created: old?.created || Date.now()
-    };
-
-    if (editing) {
-      records = records.map(r => r.id === editing ? item : r);
-    } else {
-      records.unshift(item);
-    }
-
-    persist();
-
-    $('formPanel').classList.add('hidden');
-    $('commissionForm').reset();
-    selectedImage = null;
-    clearPreview();
-
-  } catch(error) {
-    console.error(error);
-    alert('Could not save. Please try again.');
-  } finally {
-    saveBtn.disabled = false;
-    saveBtn.textContent = 'Save commission';
-  }
-};
-
-$('search').oninput = render;
-
-$('saveRate').onclick = () => {
-  const v = Number($('rate').value);
-
-  if (v > 0) {
-    rate = v;
-    localStorage.setItem(RATE, String(rate));
-    render();
-    alert('Exchange rate saved.');
-  } else {
-    alert('Enter a rate greater than zero.');
-  }
-};
-
-function blobToDataURL(blob) {
-  return new Promise((resolve, reject) => {
+function getImage(key) {
+  return imageTransaction('readonly', store => store.get(key));
+}
+function deleteImage(key) {
+  return imageTransaction('readwrite', store => store.delete(key));
+}
+function fileToDataURL(blob) {
+  return new Promise((resolve,reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error);
+    reader.onerror = reject;
     reader.readAsDataURL(blob);
   });
 }
-
 function dataURLToBlob(dataURL) {
-  const parts = dataURL.split(',');
-  const mime = parts[0].match(/:(.*?);/)[1];
-  const binary = atob(parts[1]);
+  const parts = String(dataURL).split(',');
+  const mime = (parts[0].match(/:(.*?);/) || [,'image/png'])[1];
+  const binary = atob(parts[1] || '');
   const bytes = new Uint8Array(binary.length);
+  for (let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes],{type:mime});
+}
+function imageKey(record) {
+  return record.image || record.imageId || record.imageKey || null;
+}
+async function getRecordImage(record) {
+  const key = imageKey(record);
+  if (!key) return null;
+  if (typeof key === 'string' && key.startsWith('data:image/')) {
+    try { return dataURLToBlob(key); } catch { return null; }
+  }
+  return await getImage(key);
+}
+function setPreview(blob) {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+  if (!blob) {
+    $('imagePreview').src = '';
+    $('imagePreview').classList.add('hidden');
+    return;
+  }
+  previewUrl = URL.createObjectURL(blob);
+  $('imagePreview').src = previewUrl;
+  $('imagePreview').classList.remove('hidden');
+}
+function showPage(name) {
+  document.querySelectorAll('.tabPage').forEach(page => page.classList.add('hidden'));
+  $(name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.tab === name);
+  });
+}
+function renderRecord(record, includeActions=true) {
+  const customer = escapeHTML(record.customer || 'Unnamed customer');
+  const artwork = escapeHTML(record.artwork || 'Untitled artwork');
+  const status = escapeHTML(record.status || 'Pending');
+  const price = money(record.price, record.currency || 'PHP');
+  const paid = money(record.paid ?? record.paidAmount ?? 0, record.paidCurrency || record.currency || 'PHP');
+  const deadline = record.deadline ? escapeHTML(record.deadline) : 'No deadline';
+  const actions = includeActions ? `
+    <div class="row" style="margin-top:10px">
+      <button class="secondary action" data-edit="${escapeHTML(record.id)}">Edit</button>
+      <button class="danger action" data-delete="${escapeHTML(record.id)}">Delete</button>
+    </div>` : '';
+  return `<article class="record">
+    <h3>${customer}</h3>
+    <p><strong>${artwork}</strong></p>
+    <p>Price: ${price} · Paid: ${paid}</p>
+    <p>Deadline: ${deadline}</p>
+    <span class="status">${status}</span>
+    ${record.notes ? `<p>${escapeHTML(record.notes)}</p>` : ''}
+    <div data-record-image="${escapeHTML(record.id)}"></div>
+    ${actions}
+  </article>`;
+}
+async function renderImages(container) {
+  const holders = container.querySelectorAll('[data-record-image]');
+  for (const holder of holders) {
+    const record = records.find(item => String(item.id) === holder.dataset.recordImage);
+    if (!record) continue;
+    const blob = await getRecordImage(record);
+    if (!blob) continue;
+    const url = URL.createObjectURL(blob);
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Commission artwork';
+    img.onload = () => URL.revokeObjectURL(url);
+    img.onerror = () => URL.revokeObjectURL(url);
+    holder.appendChild(img);
+  }
+}
+function render() {
+  $('totalCount').textContent = records.length;
+  $('pendingCount').textContent = records.filter(r => (r.status || 'Pending') === 'Pending').length;
+  $('completedCount').textContent = records.filter(r => r.status === 'Completed').length;
 
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
+  const recent = records.slice().reverse().slice(0,5);
+  $('recentList').innerHTML = recent.length
+    ? recent.map(r => renderRecord(r,false)).join('')
+    : '<div class="empty">No commissions yet.</div>';
+
+  const term = $('searchInput').value.trim().toLowerCase();
+  const filtered = records.filter(r =>
+    String(r.customer || '').toLowerCase().includes(term) ||
+    String(r.artwork || '').toLowerCase().includes(term) ||
+    String(r.status || '').toLowerCase().includes(term)
+  );
+  $('commissionList').innerHTML = filtered.length
+    ? filtered.slice().reverse().map(r => renderRecord(r,true)).join('')
+    : '<div class="empty">No commissions found.</div>';
+
+  renderImages($('recentList'));
+  renderImages($('commissionList'));
+}
+function resetForm() {
+  $('commissionForm').reset();
+  $('price').value = 0;
+  $('paid').value = 0;
+  $('currency').value = 'PHP';
+  $('paidCurrency').value = 'PHP';
+  $('status').value = 'Pending';
+  selectedImageBlob = null;
+  removeCurrentImage = false;
+  setPreview(null);
+  $('removeImageBtn').classList.add('hidden');
+}
+async function openForm(id=null) {
+  editingId = id;
+  resetForm();
+  const record = id ? records.find(r => String(r.id) === String(id)) : null;
+  $('formTitle').textContent = record ? 'Edit Commission' : 'Add Commission';
+
+  if (record) {
+    $('customer').value = record.customer || '';
+    $('artwork').value = record.artwork || '';
+    $('price').value = record.price ?? 0;
+    $('currency').value = record.currency || 'PHP';
+    $('paid').value = record.paid ?? record.paidAmount ?? 0;
+    $('paidCurrency').value = record.paidCurrency || record.currency || 'PHP';
+    $('deadline').value = record.deadline || '';
+    $('status').value = record.status || 'Pending';
+    $('notes').value = record.notes || '';
+    $('removeImageBtn').classList.remove('hidden');
   }
 
-  return new Blob([bytes], { type: mime });
+  $('formPanel').classList.remove('hidden');
+  $('formPanel').scrollIntoView({behavior:'smooth',block:'start'});
+
+  if (record) {
+    try { setPreview(await getRecordImage(record)); }
+    catch { setPreview(null); }
+  }
 }
+function closeForm() {
+  $('formPanel').classList.add('hidden');
+  editingId = null;
+  resetForm();
+}
+$('newBtn').addEventListener('click', () => openForm());
+$('newBtn2').addEventListener('click', () => openForm());
+$('cancelBtn').addEventListener('click', closeForm);
 
-$('exportBtn').onclick = async () => {
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    showPage(tab.dataset.tab);
+    $('formPanel').classList.add('hidden');
+  });
+});
+$('searchInput').addEventListener('input', render);
+
+$('imageUpload').addEventListener('change', event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    alert('Please select an image file.');
+    event.target.value = '';
+    return;
+  }
+  selectedImageBlob = file;
+  removeCurrentImage = false;
+  setPreview(file);
+  $('removeImageBtn').classList.remove('hidden');
+});
+$('removeImageBtn').addEventListener('click', () => {
+  selectedImageBlob = null;
+  removeCurrentImage = true;
+  $('imageUpload').value = '';
+  setPreview(null);
+});
+
+$('commissionForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const customer = $('customer').value.trim();
+  const artwork = $('artwork').value.trim();
+  if (!customer || !artwork) {
+    alert('Please enter the customer and artwork name.');
+    return;
+  }
+
+  const existing = editingId ? records.find(r => String(r.id) === String(editingId)) : null;
+  const id = existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  let image = existing ? imageKey(existing) : null;
+
+  if (removeCurrentImage && image) {
+    await deleteImage(image);
+    image = null;
+  }
+  if (selectedImageBlob) {
+    const newKey = 'arttrack_' + id;
+    await saveImage(newKey, selectedImageBlob);
+    if (image && image !== newKey) await deleteImage(image);
+    image = newKey;
+  }
+
+  const record = {
+    ...(existing || {}),
+    id,
+    customer,
+    artwork,
+    price: Number($('price').value) || 0,
+    currency: $('currency').value,
+    paid: Number($('paid').value) || 0,
+    paidCurrency: $('paidCurrency').value,
+    deadline: $('deadline').value,
+    status: $('status').value,
+    notes: $('notes').value.trim(),
+    image
+  };
+
+  if (existing) {
+    records = records.map(r => String(r.id) === String(id) ? record : r);
+  } else {
+    records.push(record);
+  }
+  saveRecords();
+  closeForm();
+  render();
+  showPage('commissions');
+});
+
+document.addEventListener('click', async event => {
+  const editButton = event.target.closest('[data-edit]');
+  const deleteButton = event.target.closest('[data-delete]');
+
+  if (editButton) {
+    await openForm(editButton.dataset.edit);
+  }
+  if (deleteButton) {
+    const id = deleteButton.dataset.delete;
+    if (!confirm('Delete this commission?')) return;
+    const record = records.find(r => String(r.id) === String(id));
+    const key = record && imageKey(record);
+    if (key) await deleteImage(key);
+    records = records.filter(r => String(r.id) !== String(id));
+    saveRecords();
+    render();
+  }
+});
+
+$('exchangeRate').value = getRate();
+$('saveRateBtn').addEventListener('click', () => {
+  const rate = Number($('exchangeRate').value);
+  if (!Number.isFinite(rate) || rate <= 0) {
+    alert('Enter a valid exchange rate.');
+    return;
+  }
+  localStorage.setItem(RATE_KEY, String(rate));
+  alert('Exchange rate saved.');
+});
+
+$('exportBtn').addEventListener('click', async () => {
   try {
-    const exportRecords = [];
-
+    const backupRecords = [];
     for (const record of records) {
-      const copy = { ...record };
-      const blob = await getImage(record.id);
-
-      if (blob) {
-        copy.imageData = await blobToDataURL(blob);
-      } else if (record.image) {
-        copy.imageData =
+      const copy = {...record};
+      const blob = await getRecordImage(record);
+      if (blob) copy.imageData = await fileToDataURL(blob);
+      backupRecords.push(copy);
+    }
+    const backup = {
+      app: 'ArtTrack',
+      version: 1,
+      export
