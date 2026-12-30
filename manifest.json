@@ -1,24 +1,24 @@
 
 {
-  "id": "./",
+  "id": "/Arttrack/",
   "name": "ArtTrack - Commission Tracker",
   "short_name": "ArtTrack",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/Arttrack/",
+  "scope": "/Arttrack/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#100e18",
-  "theme_color": "#100e18",
+  "background_color": "#ADD8E6",
+  "theme_color": "#ADD8E6",
   "description": "Drawing Commission Tracker",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/Arttrack/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/Arttrack/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
