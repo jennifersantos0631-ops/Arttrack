@@ -1,32 +1,30 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100e18">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dff3ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ArtTrack">
 
 <title>ArtTrack — Commission Tracker</title>
-
 <link rel="manifest" href="./manifest.json">
 
 <style>
 :root {
-  --bg: #100e18;
-  --panel: #1b1726;
-  --panel2: #241e32;
-  --line: #393047;
-  --text: #f5f1ff;
-  --muted: #aaa1bb;
-  --purple: #a78bfa;
-  --purple2: #7c3aed;
-  --green: #4ade80;
-  --yellow: #facc15;
-  --red: #fb7185;
+  --bg: #e8f6ff;
+  --panel: #ffffff;
+  --panel2: #d8efff;
+  --line: #b9def5;
+  --text: #18364d;
+  --muted: #66849a;
+  --blue: #66bdf2;
+  --blue2: #2998db;
+  --green: #168653;
+  --yellow: #a66c00;
+  --red: #d64b65;
 }
 
 * {
@@ -34,15 +32,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-
 html {
   margin: 0;
   padding: 0;
   width: 100%;
   min-height: 100%;
-  background: var(--bg);
   overflow-x: hidden;
   overflow-y: auto;
+  background: var(--bg);
+  touch-action: auto;
 }
 
 body {
@@ -52,15 +50,14 @@ body {
   min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background:
-    radial-gradient(circle at top right, #29203d 0, #100e18 42%);
+  background: linear-gradient(145deg, #e8f6ff, #d8efff);
   color: var(--text);
   font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   overflow-x: hidden;
-  overflow-y: visible;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: auto;
-  touch-action: pan-y pinch-zoom;
-  position: static;
+  touch-action: auto;
 }
 
 header {
@@ -73,7 +70,7 @@ header {
 h1 {
   margin: 0;
   font-size: 27px;
-  letter-spacing: .2px;
+  color: #1976ad;
 }
 
 header p {
@@ -96,11 +93,11 @@ main {
 }
 
 .stat, .panel {
-  background: linear-gradient(145deg, #211b2d, #191522);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 15px;
-  box-shadow: 0 8px 24px #0002;
+  box-shadow: 0 5px 18px #3988b51a;
 }
 
 .stat small {
@@ -126,11 +123,10 @@ main {
   border-radius: 11px;
   padding: 12px 15px;
   font-weight: 700;
-  background: var(--purple);
-  color: #171321;
+  background: var(--blue);
+  color: #10344d;
   cursor: pointer;
   font: inherit;
-  font-weight: 700;
   touch-action: manipulation;
 }
 
@@ -145,8 +141,8 @@ main {
 }
 
 .btn.danger {
-  background: #512333;
-  color: #ffdce4;
+  background: #ffe0e7;
+  color: #a32c48;
 }
 
 .panel {
@@ -177,15 +173,19 @@ input, select, textarea {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #100e18;
+  background: #f7fcff;
   color: var(--text);
   font: inherit;
   font-size: 16px;
 }
 
 input:focus, select:focus, textarea:focus {
-  outline: 2px solid var(--purple);
-  border-color: var(--purple);
+  outline: 2px solid var(--blue);
+  border-color: var(--blue);
+}
+
+input[type="file"] {
+  font-size: 14px;
 }
 
 textarea {
@@ -197,13 +197,35 @@ textarea {
   grid-column: 1 / -1;
 }
 
+.image-preview {
+  display: none;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #f2faff;
+}
+
+.order-image {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: #eaf7ff;
+  border: 1px solid var(--line);
+}
+
 .orders {
   display: grid;
   gap: 10px;
 }
 
 .order {
-  background: #171321;
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 13px;
   padding: 14px;
@@ -231,8 +253,8 @@ textarea {
   display: inline-block;
   border-radius: 30px;
   padding: 5px 10px;
-  background: #35294b;
-  color: #d9caff;
+  background: #dff2ff;
+  color: #236b98;
   font-size: 11px;
   white-space: nowrap;
 }
@@ -334,17 +356,14 @@ textarea {
     <small>Total commissions</small>
     <strong id="totalCount">0</strong>
   </div>
-
   <div class="stat">
     <small>In progress</small>
     <strong id="progressCount">0</strong>
   </div>
-
   <div class="stat">
     <small>Completed</small>
     <strong id="completedCount">0</strong>
   </div>
-
   <div class="stat">
     <small>Paid earnings (PHP)</small>
     <strong id="earnings">₱0.00</strong>
@@ -375,10 +394,10 @@ textarea {
       </div>
 
       <div class="wide">
-  <label for="artImage">Upload Artwork Image</label>
-  <input id="artImage" type="file" accept="image/*">
-  <img id="imagePreview" alt="Artwork Preview"
-    style="display:none;width:100%;max-height:250px;object-fit:contain;margin-top:10px;border-radius:12px;">
+        <label for="artImage">Upload Artwork Image</label>
+        <input id="artImage" type="file" accept="image/*">
+        <img id="imagePreview" class="image-preview" alt="Artwork Preview">
+        <p class="note">Choose an artwork image from your device.</p>
       </div>
 
       <div>
@@ -431,7 +450,7 @@ textarea {
     </div>
 
     <div class="toolbar">
-      <button class="btn" type="submit">Save commission</button>
+      <button class="btn" type="submit" id="saveBtn">Save commission</button>
       <button class="btn secondary" type="button" id="cancelBtn">Cancel</button>
     </div>
   </form>
@@ -445,14 +464,11 @@ textarea {
 
 <section class="panel">
   <h2>Currency settings</h2>
-
   <label for="rate">USD to PHP exchange rate (₱ per $1)</label>
-
   <div style="display:flex;gap:9px">
     <input id="rate" type="number" min="0.01" step="0.01">
     <button class="btn secondary" id="saveRate" type="button">Save rate</button>
   </div>
-
   <p class="note">
     The default rate is an example only, not a live exchange rate.
     Update it when needed. USD amounts are converted to PHP using this rate.
@@ -469,29 +485,22 @@ textarea {
 
 <script>
 (function() {
+'use strict';
 
 const $ = id => document.getElementById(id);
-$('artImage').addEventListener('change', function () {
-  const file = this.files[0];
-  const preview = $('imagePreview');
 
-  if (!file) return;
-
-  const reader = new FileReader();
-
-  reader.onload = function (e) {
-    preview.src = e.target.result;
-    preview.style.display = 'block';
-  };
-
-  reader.readAsDataURL(file);
-});
 const KEY = 'arttrack_commissions_v1';
 const RATE = 'arttrack_usd_rate_v1';
+const DB_NAME = 'ArtTrackImages';
+const DB_VERSION = 1;
+const STORE = 'images';
 
 let records = [];
 let editing = null;
 let rate = Number(localStorage.getItem(RATE)) || 58;
+let selectedImage = null;
+let previewURL = null;
+let renderVersion = 0;
 
 try {
   records = JSON.parse(localStorage.getItem(KEY) || '[]');
@@ -500,7 +509,89 @@ try {
   records = [];
 }
 
-$('rate').value = rate;
+function openDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) {
+      reject(new Error('Image storage is not supported.'));
+      return;
+    }
+
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, { keyPath: 'id' });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveImage(id, blob) {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put({ id, blob });
+
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error);
+    };
+  });
+}
+
+async function getImage(id) {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const request = tx.objectStore(STORE).get(id);
+
+    request.onsuccess = () => {
+      const result = request.result;
+      db.close();
+      resolve(result ? result.blob : null);
+    };
+
+    request.onerror = () => {
+      db.close();
+      reject(request.error);
+    };
+  });
+}
+
+async function deleteImage(id) {
+  const db = await openDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error);
+    };
+  });
+}
+
+function persist() {
+  localStorage.setItem(KEY, JSON.stringify(records));
+  render();
+}
 
 const php = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', {
   minimumFractionDigits: 2,
@@ -510,12 +601,65 @@ const php = n => '₱' + (Number(n) || 0).toLocaleString('en-PH', {
 const convert = (n, c) =>
   Number(n || 0) * (c === 'USD' ? rate : 1);
 
-function persist() {
-  localStorage.setItem(KEY, JSON.stringify(records));
-  render();
+function clearPreview() {
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+    previewURL = null;
+  }
+
+  $('imagePreview').src = '';
+  $('imagePreview').style.display = 'none';
 }
 
+async function showSavedImage(id, legacyImage) {
+  clearPreview();
+
+  if (legacyImage) {
+    $('imagePreview').src = legacyImage;
+    $('imagePreview').style.display = 'block';
+    return;
+  }
+
+  try {
+    const blob = await getImage(id);
+
+    if (blob) {
+      previewURL = URL.createObjectURL(blob);
+      $('imagePreview').src = previewURL;
+      $('imagePreview').style.display = 'block';
+    }
+  } catch(error) {
+    console.error('Could not load image:', error);
+  }
+}
+
+$('artImage').addEventListener('change', function() {
+  const file = this.files && this.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    alert('Please select an image file.');
+    this.value = '';
+    return;
+  }
+
+  if (previewURL) {
+    URL.revokeObjectURL(previewURL);
+    previewURL = null;
+  }
+
+  selectedImage = file;
+  previewURL = URL.createObjectURL(file);
+
+  $('imagePreview').src = previewURL;
+  $('imagePreview').style.display = 'block';
+});
+
+$('rate').value = rate;
+
 function render() {
+  const version = ++renderVersion;
 
   $('totalCount').textContent = records.length;
 
@@ -545,7 +689,6 @@ function render() {
   }
 
   list.forEach(x => {
-
     const due = x.deadline ? ' · Due ' + x.deadline : '';
 
     const el = document.createElement('article');
@@ -570,12 +713,19 @@ function render() {
     pill.textContent = x.status;
 
     head.append(info, pill);
+    el.append(head);
+
+    const image = document.createElement('img');
+    image.className = 'order-image';
+    image.alt = 'Artwork image';
+    image.style.display = 'none';
+
+    el.append(image);
 
     const foot = document.createElement('div');
     foot.className = 'orderfoot';
 
     const money = document.createElement('div');
-
     money.innerHTML =
       '<strong>' + php(convert(x.price, x.currency)) +
       '</strong><div class="muted">Paid: ' +
@@ -599,17 +749,23 @@ function render() {
     del.className = 'btn danger';
     del.textContent = 'Delete';
 
-    del.onclick = () => {
+    del.onclick = async () => {
       if (confirm('Delete this commission?')) {
         records = records.filter(r => r.id !== x.id);
+
+        try {
+          await deleteImage(x.id);
+        } catch(error) {
+          console.error(error);
+        }
+
         persist();
       }
     };
 
     acts.append(edit, del);
     foot.append(money, acts);
-
-    el.append(head, foot);
+    el.append(foot);
 
     if (x.notes) {
       const n = document.createElement('p');
@@ -619,12 +775,30 @@ function render() {
     }
 
     $('orders').append(el);
+
+    (async () => {
+      try {
+        let blob = await getImage(x.id);
+
+        if (!blob && x.image) {
+          image.src = x.image;
+        } else if (blob) {
+          image.src = URL.createObjectURL(blob);
+        }
+
+        if (image.src && version === renderVersion) {
+          image.style.display = 'block';
+        }
+      } catch(error) {
+        console.error('Image display error:', error);
+      }
+    })();
   });
 }
 
-function openForm(id) {
-
+async function openForm(id) {
   editing = id || null;
+  selectedImage = null;
 
   $('commissionForm').reset();
   $('paid').value = 0;
@@ -632,11 +806,9 @@ function openForm(id) {
   $('currency').value = 'PHP';
   $('paidCurrency').value = 'PHP';
 
-  const x = records.find(r => r.id === id);
+  clearPreview();
 
-  const preview = $('imagePreview');
-  preview.src = '';
-  preview.style.display = 'none';
+  const x = records.find(r => r.id === id);
 
   if (x) {
     $('customer').value = x.customer;
@@ -649,10 +821,7 @@ function openForm(id) {
     $('status').value = x.status;
     $('notes').value = x.notes || '';
 
-    if (x.image) {
-      preview.src = x.image;
-      preview.style.display = 'block';
-    }
+    await showSavedImage(x.id, x.image || '');
   }
 
   $('formTitle').textContent =
@@ -661,53 +830,73 @@ function openForm(id) {
   $('formPanel').classList.remove('hidden');
 
   $('formPanel').scrollIntoView({
-    behavior: 'smooth'
+    behavior: 'smooth',
+    block: 'start'
   });
 }
 
 $('newBtn').onclick = () => openForm();
 
-$('cancelBtn').onclick = () =>
+$('cancelBtn').onclick = () => {
   $('formPanel').classList.add('hidden');
-
-$('commissionForm').onsubmit = e => {
-
-  e.preventDefault();
-
-  const old = records.find(r => r.id === editing);
-
-  const item = {
-  id: editing || String(Date.now()),
-  customer: $('customer').value.trim(),
-  artwork: $('artwork').value.trim(),
-  image: $('imagePreview').src || old?.image || '',
-  price: Number($('price').value),
-  currency: $('currency').value,
-  paid: Number($('paid').value) || 0,
-  paidCurrency: $('paidCurrency').value,
-  deadline: $('deadline').value,
-  status: $('status').value,
-  notes: $('notes').value.trim(),
-  created: old?.created || Date.now()
+  selectedImage = null;
+  clearPreview();
 };
 
-  if (editing) {
-    records = records.map(r =>
-      r.id === editing ? item : r
-    );
-  } else {
-    records.unshift(item);
+$('commissionForm').onsubmit = async e => {
+  e.preventDefault();
+
+  const saveBtn = $('saveBtn');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving...';
+
+  try {
+    const old = records.find(r => r.id === editing);
+    const id = editing || String(Date.now());
+
+    if (selectedImage) {
+      await saveImage(id, selectedImage);
+    }
+
+    const item = {
+      id,
+      customer: $('customer').value.trim(),
+      artwork: $('artwork').value.trim(),
+      price: Number($('price').value),
+      currency: $('currency').value,
+      paid: Number($('paid').value) || 0,
+      paidCurrency: $('paidCurrency').value,
+      deadline: $('deadline').value,
+      status: $('status').value,
+      notes: $('notes').value.trim(),
+      created: old?.created || Date.now()
+    };
+
+    if (editing) {
+      records = records.map(r => r.id === editing ? item : r);
+    } else {
+      records.unshift(item);
+    }
+
+    persist();
+
+    $('formPanel').classList.add('hidden');
+    $('commissionForm').reset();
+    selectedImage = null;
+    clearPreview();
+
+  } catch(error) {
+    console.error(error);
+    alert('Could not save. Please try again.');
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save commission';
   }
-
-  persist();
-
-  $('formPanel').classList.add('hidden');
 };
 
 $('search').oninput = render;
 
 $('saveRate').onclick = () => {
-
   const v = Number($('rate').value);
 
   if (v > 0) {
@@ -720,82 +909,37 @@ $('saveRate').onclick = () => {
   }
 };
 
-$('exportBtn').onclick = () => {
-
-  const blob = new Blob([
-    JSON.stringify({
-      version: 1,
-      rate,
-      records
-    }, null, 2)
-  ], {
-    type: 'application/json'
-  });
-
-  const a = document.createElement('a');
-
-  a.href = URL.createObjectURL(blob);
-  a.download = 'arttrack-backup.json';
-  a.click();
-
-  URL.revokeObjectURL(a.href);
-};
-
-$('importBtn').onclick = () =>
-  $('importFile').click();
-
-$('importFile').onchange = async e => {
-
-  const f = e.target.files[0];
-
-  if (!f) return;
-
-  try {
-
-    const data = JSON.parse(await f.text());
-
-    const incoming = Array.isArray(data)
-      ? data
-      : data.records;
-
-    if (!Array.isArray(incoming)) throw Error();
-
-    if (confirm('Import backup? This will replace the current commission list.')) {
-
-      records = incoming;
-
-      if (data.rate && Number(data.rate) > 0) {
-        rate = Number(data.rate);
-        localStorage.setItem(RATE, String(rate));
-        $('rate').value = rate;
-      }
-
-      persist();
-
-      alert('Backup imported.');
-    }
-
-  } catch(err) {
-    alert('Could not read that backup file.');
-  }
-
-  e.target.value = '';
-};
-
-render();
-
-})();
-</script>
-
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(() => console.log('ArtTrack is ready'))
-      .catch(error => console.log('Service Worker error:', error));
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
   });
 }
-</script>
 
-</body>
-</html>
+function dataURLToBlob(dataURL) {
+  const parts = dataURL.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const binary = atob(parts[1]);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+
+  return new Blob([bytes], { type: mime });
+}
+
+$('exportBtn').onclick = async () => {
+  try {
+    const exportRecords = [];
+
+    for (const record of records) {
+      const copy = { ...record };
+      const blob = await getImage(record.id);
+
+      if (blob) {
+        copy.imageData = await blobToDataURL(blob);
+      } else if (record.image) {
+        copy.imageData =
