@@ -374,6 +374,13 @@ textarea {
         <input id="artwork" required maxlength="100" placeholder="e.g. Portrait drawing">
       </div>
 
+      <div class="wide">
+  <label for="artImage">Upload Artwork Image</label>
+  <input id="artImage" type="file" accept="image/*">
+  <img id="imagePreview" alt="Artwork Preview"
+    style="display:none;width:100%;max-height:250px;object-fit:contain;margin-top:10px;border-radius:12px;">
+      </div>
+
       <div>
         <label for="price">Commission price *</label>
         <input id="price" required type="number" min="0" step="0.01" placeholder="0.00">
